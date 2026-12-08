@@ -1,0 +1,49 @@
+/*
+  ============ 오락실 게임 목록 ============
+  새 게임을 만들면 아래 GAMES 목록에 { ... } 한 덩어리를 추가하면 끝!
+  (맨 위에 넣으면 그 게임이 '새로 올라온 게임'으로 크게 나와요. 실제 정렬은 date 기준이에요.)
+
+  {
+    id:    "영어 소문자·숫자로 된 짧은 이름 (겹치면 안 돼요)",
+    title: "화면에 보일 게임 이름",
+    cat:   "act" | "puz" | "cls"   ← 아래 CATS 중 하나
+    url:   "게임 주소 (https://...)",
+    date:  "2026-12-08"   ← 올린 날짜 (최신 2개에 NEW 표시)
+    tags:  ["과학", "디펜스"],
+    desc:  "카드에 보일 한두 줄 설명",
+    image: "thumbs/파일이름.png"   ← (선택) 썸네일 그림. 없으면 자동으로 그려줘요.
+    color: "#5cc8ff"               ← (선택) 썸네일이 없을 때 쓸 바탕색
+  },
+*/
+window.CATS = [
+  { id: "act", name: "액션·전략" },
+  { id: "puz", name: "퍼즐" },
+  { id: "cls", name: "함께하는 수업" }
+];
+
+window.GAMES = [
+  {
+    id: "stock", title: "골드 주식 게임", cat: "cls",
+    url: "https://ssh9873210-commits.github.io/stock/",
+    date: "2026-12-08", tags: ["경제", "단체전"], art: "stock",
+    desc: "라운드마다 뉴스를 읽고 18개 기업 주식을 사고팔아요. 진행자가 게임을 열면 입장 코드로 들어가요."
+  },
+  {
+    id: "elec", title: "전기와 자기 서바이벌", cat: "act",
+    url: "https://ssh9873210-commits.github.io/7/",
+    date: "2026-11-27", tags: ["과학", "서바이벌"], art: "elec",
+    desc: "몰려오는 누전 몬스터를 피하며 무기와 강화 효과를 모아 끝까지 살아남아요."
+  },
+  {
+    id: "space", title: "별과 우주 디펜스", cat: "act",
+    url: "https://ssh9873210-commits.github.io/8/",
+    date: "2026-11-25", tags: ["과학", "디펜스"], art: "space",
+    desc: "유닛을 배치하고 같은 유닛을 모아 별을 올리며 우주를 지키는 디펜스 게임이에요."
+  },
+  {
+    id: "star", title: "별 키우기 대모험", cat: "puz",
+    url: "https://ssh9873210-commits.github.io/star_raise/",
+    date: "2026-11-20", tags: ["과학", "블록 바꾸기"], art: "star",
+    desc: "이웃한 블록을 바꿔 같은 색을 맞추며 10개 스테이지를 지나 별을 키워요."
+  }
+];

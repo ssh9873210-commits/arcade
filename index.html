@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쌤의 게임 오락실</title>
+<meta name="claude:search" content="직접 만든 웹 게임을 한곳에 모은 게임 포털 페이지입니다. 분류 탭으로 나뉜 게임 카드를 누르면 페이지 안의 게임 창에서 바로 실행됩니다. 어두운 오락실 같은 배경에 게임마다 그린 썸네일이 있고, 예전 플래시 게임 사이트와 비슷한 구성입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a school-hall arcade, playful but tidy
+   IDEA a flash-game portal shelf: featured cabinet on top, tabs, rows of game cartridges
+   PICTURE each game gets its own drawn cartridge art; the newest one gets a big marquee
+   COLOUR night arcade floor #12161f, coral #ff5d4f, lime #c6f05a, sky #5cc8ff
+   TYPE Black Han Sans for titles + Noto Sans KR for text
+   LAYOUT marquee banner across the top, tabs row, 3-4 column grid; phone stacks to 1-2 columns */
+:root{color-scheme:dark;--bg:#12161f;--panel:#1b2130;--panel2:#232b3d;--ink:#f3f1ea;--mute:#a7adbd;--line:#2e3850;--coral:#ff5d4f;--lime:#c6f05a;--sky:#5cc8ff;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 500px at 80% -10%,#2a1f3a55,transparent 70%),radial-gradient(900px 400px at 0% 0%,#123a4a55,transparent 70%);z-index:-1}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{border-bottom:1px solid var(--line);background:#0d1118}
+.top{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:42px;height:42px;flex:none}
+.logo b{font:400 clamp(24px,3vw,30px)/1 "Black Han Sans",sans-serif;letter-spacing:-.01em}
+.logo b i{font-style:normal;color:var(--lime)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 14px;height:44px;width:min(320px,100%)}
+.search input{all:unset;flex:1;font-size:16px;color:var(--ink)}
+.search input::placeholder{color:var(--mute)}
+.search:focus-within{border-color:var(--sky)}
+.marquee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;margin-top:24px;border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.marquee .art{position:relative;min-height:300px;cursor:pointer}
+.marquee .art svg{position:absolute;inset:0;width:100%;height:100%}
+.marquee .info{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.badge{display:inline-flex;align-self:flex-start;gap:6px;align-items:center;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--coral);color:#fff}
+.marquee h1{font:400 clamp(32px,4.4vw,50px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.marquee p{margin:0;color:var(--mute);max-width:46ch}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--lime);color:#14200a;font-weight:900;font-size:17px;cursor:pointer;text-decoration:none;align-self:flex-start;box-shadow:0 4px 0 #7da12a}
+.play:hover{filter:brightness(1.06)}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 #7da12a}
+.play:focus-visible,.tab:focus-visible,.hit:focus-visible,.recent a:focus-visible,.ver:focus-visible,.pbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 18px}
+.tab{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.tab span{font-size:13px;color:var(--mute);font-weight:500}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-pressed=true] span{color:#555}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
+.sec h2{font:400 26px/1.1 "Black Han Sans",sans-serif;margin:0}
+.sec small{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s,border-color .15s}
+.hit{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
+.marquee .art{display:block}
+.card:hover{transform:translateY(-4px);border-color:var(--sky)}
+.thumb{position:relative;aspect-ratio:16/10;background:#0b0e14}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.thumb .hover{position:absolute;inset:0;display:grid;place-items:center;background:#0009;opacity:0;transition:opacity .15s}
+.thumb .hover b{background:var(--lime);color:#14200a;padding:8px 18px;border-radius:999px;font-weight:900}
+.card:hover .hover,.hit:focus-visible .hover{opacity:1}
+.tag{position:absolute;top:10px;left:10px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:8px;background:#000a;color:#fff}
+.tag.new{background:var(--coral)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-size:18px;line-height:1.3;font-weight:900}
+.body p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.meta{margin-top:auto;padding-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--ink)}
+.chip.c-act{color:var(--coral)}.chip.c-puz{color:var(--sky)}.chip.c-cls{color:var(--gold)}
+.date{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.vers{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.ver{display:inline-grid;place-items:center;text-decoration:none;color:inherit;min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;font-size:14px}
+.ver:hover{border-color:var(--sky)}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.recent{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:26px}
+.recent a{text-decoration:none;flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:15px}
+.recent a svg{width:64px;height:40px;border-radius:7px}
+footer{margin-top:56px;border-top:1px solid var(--line);background:#0d1118;color:var(--mute);font-size:14px}
+footer .wrap{padding-block:24px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+/* player */
+.player{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#06080c}
+.player.on{display:flex}
+.pbar{display:flex;align-items:center;gap:8px;padding:8px max(12px,2vw);background:#0d1118;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pbar h2{margin:0 auto 0 4px;font:400 22px/1.2 "Black Han Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.pbtn.x{background:var(--coral);border-color:var(--coral);color:#fff}
+.player iframe{flex:1;width:100%;border:0;background:#000}
+.away{flex:1;display:grid;place-items:center;text-align:center;padding:24px}
+.away p{color:var(--mute);max-width:40ch;margin:0 auto 18px}
+@media(max-width:760px){.marquee{grid-template-columns:1fr}.marquee .art{min-height:220px}.search{width:100%;margin-left:0}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.body{padding:10px 12px 12px}.body h3{font-size:16px}.body p{display:none}.date{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.card,.thumb .hover{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#" aria-label="처음으로">
+      <svg viewBox="0 0 42 42"><rect x="3" y="6" width="36" height="30" rx="8" fill="#ff5d4f"/><rect x="3" y="6" width="36" height="12" rx="6" fill="#ff7a6e"/><circle cx="14" cy="24" r="5" fill="#12161f"/><rect x="11" y="23" width="6" height="2" fill="#c6f05a"/><rect x="13" y="21" width="2" height="6" fill="#c6f05a"/><circle cx="27" cy="22" r="2.6" fill="#5cc8ff"/><circle cx="32" cy="27" r="2.6" fill="#ffc94a"/></svg>
+      <b>쌤의 게임 <i>오락실</i></b>
+    </a>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#a7adbd" stroke-width="2"/><path d="M13 13l5 5" stroke="#a7adbd" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="게임 이름으로 찾기" autocomplete="off"></label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="marquee" id="feat"></section>
+  <div class="tabs" id="tabs" role="toolbar" aria-label="게임 분류"></div>
+  <div id="recentBox"></div>
+  <div class="sec"><h2 id="secTitle">전체 게임</h2><small id="secCount"></small></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap"><span>직접 만든 웹 게임 모음 · 카드를 누르면 바로 실행돼요</span><span>Esc 키로 게임 창 닫기</span></div></footer>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="pbar">
+    <h2 id="pTitle"></h2>
+    <button class="pbtn" id="pFull" type="button">전체 화면</button>
+    <a class="pbtn" id="pNew" href="#" target="_blank" rel="noopener">새 창으로</a>
+    <button class="pbtn x" id="pClose" type="button">닫기 ✕</button>
+  </div>
+  <div id="pStage" style="flex:1;display:flex;flex-direction:column"></div>
+</div>
+
+<script src="games.js"></script>
+<script>
+{
+const CATS = (window.CATS || []);
+const GAMES = (window.GAMES || []).filter(g => g && g.id && g.title && g.url).map(g => ({tags:[], desc:"", date:"", cat:(CATS[0]||{}).id, ...g}));
+const CATNAME = Object.fromEntries(CATS.map(c => [c.id, c.name]));
+
+/* ---------- cartridge art ---------- */
+const svg = (inner, bg) => `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg||""}${inner}</svg>`;
+const sky = (a,b,id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${id})"/>`;
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function stars(seed,n,col){const r=rnd(seed);let o="";for(let i=0;i<n;i++){o+=`<circle cx="${(r()*320).toFixed(1)}" cy="${(r()*200).toFixed(1)}" r="${(r()*1.4+.3).toFixed(2)}" fill="${col||"#fff"}" opacity="${(r()*.6+.3).toFixed(2)}"/>`}return o}
+const ART = {
+  stock(u){
+    const pts=[[20,160],[60,140],[95,150],[130,115],[165,125],[200,85],[235,95],[270,55],[300,40]];
+    let c="";const r=rnd(7);
+    pts.forEach((p,i)=>{if(!i)return;const up=p[1]<pts[i-1][1];const y=Math.min(p[1],pts[i-1][1]);const h=Math.abs(p[1]-pts[i-1][1])+8;c+=`<line x1="${p[0]-8}" x2="${p[0]-8}" y1="${y-10}" y2="${y+h+10}" stroke="${up?"#c6f05a":"#ff5d4f"}" stroke-width="2"/><rect x="${p[0]-14}" y="${y}" width="12" height="${h}" rx="2" fill="${up?"#c6f05a":"#ff5d4f"}"/>`});
+    const coin=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="6" rx="22" ry="8" fill="#a8741a"/><ellipse cx="0" cy="0" rx="22" ry="8" fill="#ffc94a"/><ellipse cx="0" cy="-1" rx="14" ry="4.5" fill="none" stroke="#e0a630" stroke-width="2"/></g>`;
+    return svg(`${c}<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#ffc94a" stroke-width="3" stroke-linejoin="round" opacity=".9"/>${coin(60,178,1.2)}${coin(60,166,1.2)}${coin(60,154,1.2)}${coin(108,180,1)}${coin(108,170,1)}`, sky("#123a2c","#0a1a15",u));
+  },
+  elec(u){
+    const mons=[[60,60],[250,150],[270,50],[40,160],[150,170]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M-14 10 Q-16 -14 0 -16 Q16 -14 14 10 L9 4 L4 10 L0 4 L-4 10 L-9 4Z" fill="#7a5cff"/><circle cx="-5" cy="-4" r="3" fill="#fff"/><circle cx="5" cy="-4" r="3" fill="#fff"/><circle cx="-5" cy="-4" r="1.4" fill="#111"/><circle cx="5" cy="-4" r="1.4" fill="#111"/></g>`).join("");
+    return svg(`<circle cx="160" cy="100" r="62" fill="#ffffff08"/><circle cx="160" cy="100" r="40" fill="#5cc8ff14"/><g transform="translate(160 104)"><path d="M-30 -30 L-30 10 A30 30 0 0 0 30 10 L30 -30 L14 -30 L14 10 A14 14 0 0 1 -14 10 L-14 -30Z" fill="#e8434c"/><rect x="-30" y="-36" width="16" height="12" fill="#e5e7ee"/><rect x="14" y="-36" width="16" height="12" fill="#e5e7ee"/><path d="M14 -30 L30 -30 L30 10 A30 30 0 0 1 0 40 L0 24 A14 14 0 0 0 14 10Z" fill="#2f6bff"/></g><path d="M170 20 L150 60 L166 60 L148 96 L186 50 L168 50 L182 20Z" fill="#ffe14a" stroke="#fff6" stroke-width="2"/>${mons}`, sky("#1d1440","#0c0a1c",u));
+  },
+  space(u){
+    return svg(`${stars(11,60)}<circle cx="250" cy="150" r="70" fill="#2b6cb0"/><path d="M190 140 Q250 120 318 150 Q250 185 190 160Z" fill="#43a7ff" opacity=".5"/><circle cx="250" cy="150" r="70" fill="none" stroke="#9fd8ff" stroke-width="3" opacity=".6"/><path d="M0 120 C70 120 90 60 160 70 S240 40 320 30" fill="none" stroke="#ffffff30" stroke-width="16" stroke-linecap="round"/>${[[50,150,"#c6f05a"],[110,130,"#ff5d4f"],[175,110,"#ffc94a"]].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><rect x="-14" y="-6" width="28" height="20" rx="4" fill="#3a4660"/><circle cx="0" cy="-8" r="11" fill="${c}"/><rect x="-2" y="-28" width="4" height="16" fill="${c}"/></g>`).join("")}${[[70,96],[130,74],[205,58]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -9 L10 6 L0 2 L-10 6Z" fill="#ff8a7e"/>`).join("")}<path transform="translate(40 40)" d="M0 -16 L5 -5 L16 -4 L8 4 L10 16 L0 10 L-10 16 L-8 4 L-16 -4 L-5 -5Z" fill="#ffc94a"/>`, sky("#0e1630","#05070f",u));
+  },
+  bingo(u){
+    let g="";const hit=[0,6,12,18,24,3,8,16];
+    for(let i=0;i<25;i++){const x=80+(i%5)*33,y=18+Math.floor(i/5)*33;g+=`<rect x="${x}" y="${y}" width="29" height="29" rx="5" fill="${hit.includes(i)?"#ffc94a":"#fff"}"/>`;if(hit.includes(i))g+=`<circle cx="${x+14.5}" cy="${y+14.5}" r="9" fill="none" stroke="#e8434c" stroke-width="3"/>`}
+    return svg(`<rect x="70" y="8" width="180" height="182" rx="14" fill="#2c5f9e"/>${g}<line x1="88" y1="26" x2="226" y2="164" stroke="#e8434c" stroke-width="5" stroke-linecap="round" opacity=".85"/><g transform="translate(272 60)"><ellipse rx="22" ry="27" fill="#ff5d4f"/><path d="M0 27 L-4 33 L4 33Z" fill="#ff5d4f"/><ellipse cx="-7" cy="-9" rx="5" ry="8" fill="#fff5"/></g><g transform="translate(40 130)"><ellipse rx="18" ry="22" fill="#c6f05a"/><ellipse cx="-6" cy="-7" rx="4" ry="6" fill="#fff6"/></g>`, sky("#173a6a","#0c1d38",u));
+  },
+  star(u){
+    const cols=["#ff5d4f","#ffc94a","#5cc8ff","#c6f05a","#b28cff"];const r=rnd(5);let g="";
+    for(let i=0;i<28;i++){const x=12+(i%7)*44,y=128+Math.floor(i/7)*18;g+=`<rect x="${x}" y="${y}" width="40" height="15" rx="4" fill="${cols[Math.floor(r()*5)]}"/>`}
+    return svg(`${stars(3,40)}<circle cx="160" cy="62" r="56" fill="#ffc94a22"/><circle cx="160" cy="62" r="38" fill="#ffc94a44"/><path transform="translate(160 62)" d="M0 -34 L10 -11 L34 -10 L15 5 L21 30 L0 16 L-21 30 L-15 5 L-34 -10 L-10 -11Z" fill="#ffd95a" stroke="#fff3c2" stroke-width="2"/><circle cx="151" cy="58" r="3" fill="#5a3b00"/><circle cx="169" cy="58" r="3" fill="#5a3b00"/><path d="M152 68 Q160 74 168 68" stroke="#5a3b00" stroke-width="2.4" fill="none" stroke-linecap="round"/>${g}`, sky("#2a1c52","#120c26",u));
+  },
+  solar(u){
+    const p=[[118,160,30,"#ff9d3b"],[176,166,24,"#5cc8ff"],[150,118,20,"#e05a3a"],[200,124,16,"#ffd38a"],[110,112,14,"#c69c6d"],[226,168,12,"#a0a8b8"],[180,94,10,"#7fd1c7"]];
+    return svg(`${stars(9,45)}<path d="M80 40 L80 188 L240 188 L240 40" fill="#ffffff0c" stroke="#ffffff55" stroke-width="4" stroke-linejoin="round"/><line x1="80" y1="70" x2="240" y2="70" stroke="#ff5d4f" stroke-width="2" stroke-dasharray="6 6"/>${p.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.3}" fill="#fff4"/>`).join("")}<ellipse cx="200" cy="124" rx="26" ry="6" fill="none" stroke="#e9c98a" stroke-width="3"/><g transform="translate(160 26)"><circle r="14" fill="#c6f05a"/><circle cx="-4" cy="-4" r="4" fill="#fff6"/></g><circle cx="275" cy="40" r="26" fill="#ffc94a"/><circle cx="275" cy="40" r="34" fill="#ffc94a33"/>`, sky("#141a3a","#070912",u));
+  },
+  blast(u){
+    const cols=["#ff5d4f","#ffc94a","#5cc8ff","#c6f05a","#b28cff","#ff8ac2"];const r=rnd(21);let g="";
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){const f=r()<.55||y===5;const c=y===5?"#ffffff":cols[Math.floor(r()*6)];g+=`<rect x="${86+x*19}" y="${24+y*19}" width="17" height="17" rx="3" fill="${f?c:"#ffffff10"}" ${y===5?'opacity=".95"':""}/>`}
+    return svg(`<rect x="80" y="18" width="160" height="164" rx="10" fill="#0b1b3c"/>${g}<g transform="translate(270 70)" fill="#c6f05a"><rect x="0" y="0" width="17" height="17" rx="3"/><rect x="19" y="0" width="17" height="17" rx="3"/><rect x="0" y="19" width="17" height="17" rx="3"/></g><g transform="translate(14 120)" fill="#ff8ac2"><rect x="0" y="0" width="17" height="17" rx="3"/><rect x="19" y="0" width="17" height="17" rx="3"/><rect x="38" y="0" width="17" height="17" rx="3"/></g>`, sky("#1c4fa8","#0d2456",u));
+  },
+  blokus(u){
+    const shapes=[["#ff5d4f",[[0,0],[1,0],[2,0],[2,1],[2,2]],70,30],["#5cc8ff",[[0,0],[0,1],[1,1],[1,2],[2,2]],170,30],["#ffc94a",[[0,0],[1,0],[1,1],[1,2],[0,2]],80,110],["#c6f05a",[[1,0],[0,1],[1,1],[2,1],[1,2]],170,110],["#b28cff",[[0,0],[1,0],[2,0],[3,0]],240,170]];
+    let grid="";for(let i=0;i<=14;i++){grid+=`<line x1="${i*22+6}" y1="0" x2="${i*22+6}" y2="200" stroke="#ffffff0d"/><line x1="0" y1="${i*22-2}" x2="320" y2="${i*22-2}" stroke="#ffffff0d"/>`}
+    return svg(`${grid}${shapes.map(([c,cells,ox,oy])=>cells.map(([x,y])=>`<rect x="${ox+x*22}" y="${oy+y*22}" width="21" height="21" rx="3" fill="${c}"/><rect x="${ox+x*22+3}" y="${oy+y*22+3}" width="8" height="4" rx="2" fill="#fff5"/>`).join("")).join("")}`, sky("#20262f","#12161c",u));
+  }
+};
+ART.auto = (u, g) => {
+  const c = /^#[0-9a-f]{3,8}$/i.test(g.color||"") ? g.color : ["#ff5d4f","#5cc8ff","#c6f05a","#ffc94a","#b28cff"][[...g.id].reduce((a,ch)=>a+ch.charCodeAt(0),0)%5];
+  return svg(`${stars(g.id.length*97+13,30)}<circle cx="250" cy="60" r="80" fill="${c}" opacity=".25"/><circle cx="70" cy="170" r="60" fill="${c}" opacity=".18"/><text x="160" y="128" text-anchor="middle" font-family="Black Han Sans, sans-serif" font-size="92" fill="${c}">${esc([...g.title][0]||"?")}</text>`, sky("#1d2333","#0b0e14",u));
+};
+const art = (g, uid) => g.image
+  ? `<img src="${esc(g.image)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+  : (ART[g.art] && g.art !== "auto" ? ART[g.art](g.art+uid) : ART.auto("auto"+g.id+uid, g));
+
+/* ---------- state ---------- */
+let cat = "all", query = "";
+let recent = [];
+try { recent = JSON.parse(localStorage.getItem("arcade-recent")||"[]").filter(id=>GAMES.some(g=>g.id===id)); } catch(e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => { const [y,m,dd] = d.split("-").map(Number); return `${y}. ${m}. ${dd}.`; };
+const newest = [...GAMES].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const isNew = g => g === newest[0] || g === newest[1];
+
+/* ---------- render ---------- */
+function renderFeat(){
+  const g = newest[0];
+  document.getElementById("feat").innerHTML = `
+    <a class="art" href="${esc(g.url)}" data-open="${g.id}" tabindex="-1" aria-label="${esc(g.title)} 실행">${art(g,"f")}</a>
+    <div class="info">
+      <span class="badge">새로 올라온 게임</span>
+      <h1>${esc(g.title)}</h1>
+      <p>${esc(g.desc)}</p>
+      <div class="meta" style="padding:0">${g.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}<span class="chip c-${g.cat}">${esc(CATNAME[g.cat]||"")}</span></div>
+      <a class="play" href="${esc(g.url)}" data-open="${g.id}">▶ 지금 하기</a>
+    </div>`;
+}
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = [{id:"all",name:"전체"}, ...CATS.filter(c=>GAMES.some(g=>g.cat===c.id))].map(c=>{
+    const n = c.id==="all" ? GAMES.length : GAMES.filter(g=>g.cat===c.id).length;
+    return `<button class="tab" type="button" data-cat="${c.id}" aria-pressed="${c.id===cat}">${c.name} <span>${n}</span></button>`;
+  }).join("");
+}
+function renderRecent(){
+  const box = document.getElementById("recentBox");
+  if(!recent.length || query){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="sec"><h2>최근에 한 게임</h2></div><div class="recent">${recent.slice(0,5).map(id=>{const g=GAMES.find(x=>x.id===id);return `<a href="${esc(g.url)}" data-open="${g.id}">${art(g,"r")}${esc(g.title)}</a>`}).join("")}</div>`;
+}
+function renderGrid(){
+  const q = query.trim().toLowerCase();
+  const list = GAMES.filter(g => (cat==="all"||g.cat===cat) && (!q || (g.title+" "+g.tags.join(" ")+" "+g.desc).toLowerCase().includes(q)));
+  document.getElementById("secTitle").textContent = q ? `‘${query.trim()}’ 찾은 게임` : (cat==="all" ? "전체 게임" : (CATNAME[cat]||""));
+  document.getElementById("secCount").textContent = `${list.length}개`;
+  document.getElementById("grid").innerHTML = list.length ? list.map(g=>`
+    <div class="card">
+      <a class="hit" href="${esc(g.url)}" data-open="${g.id}">
+      <div class="thumb">${art(g,"c")}<span class="tag ${isNew(g)?"new":""}">${isNew(g)?"NEW":esc(CATNAME[g.cat]||"")}</span><div class="hover"><b>▶ 바로 하기</b></div></div>
+      <div class="body" style="padding-bottom:0">
+        <h3>${esc(g.title)}</h3>
+        <p>${esc(g.desc)}</p>
+      </div></a>
+      <div class="body" style="padding-top:8px;flex:0">
+        <div class="meta">${g.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}<span class="date">${g.date?fmt(g.date):""}</span></div>
+      </div>
+    </div>`).join("") : `<div class="empty">찾는 게임이 없어요. 다른 이름으로 찾아보세요.</div>`;
+}
+
+/* ---------- player ---------- */
+function remember(id){
+  recent = [id, ...recent.filter(x=>x!==id)].slice(0,5);
+  try { localStorage.setItem("arcade-recent", JSON.stringify(recent)); } catch(e) {}
+}
+const player = document.getElementById("player"), stage = document.getElementById("pStage");
+const canFrame = /github\.io$|^localhost$|^127\./.test(location.hostname);
+let lastFocus = null;
+function openGame(id, path){
+  const g = GAMES.find(x=>x.id===id); if(!g) return;
+  const url = g.url;
+  remember(id);
+  lastFocus = document.activeElement;
+  document.getElementById("pTitle").textContent = g.title;
+  document.getElementById("pNew").href = url;
+  stage.innerHTML = `<iframe src="${url}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`;
+  player.classList.add("on");
+  document.body.style.overflow = "hidden";
+  document.getElementById("pClose").focus();
+  if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+}
+function closeGame(){
+  player.classList.remove("on");
+  stage.innerHTML = "";
+  document.body.style.overflow = "";
+  history.replaceState(null, "", location.pathname + location.search);
+  renderRecent();
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.getElementById("pClose").addEventListener("click", closeGame);
+document.getElementById("pFull").addEventListener("click", () => {
+  const f = stage.querySelector("iframe");
+  try { (f.requestFullscreen ? f.requestFullscreen() : f.webkitRequestFullscreen()).catch?.(()=>{}); } catch(e) {}
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && player.classList.contains("on")) closeGame();
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-open]");
+  if(t){ if(canFrame){ e.preventDefault(); openGame(t.dataset.open, t.dataset.path); } else { remember(t.dataset.open); } return; }
+  const c = e.target.closest("[data-cat]"); if(c){ cat = c.dataset.cat; renderTabs(); renderGrid(); }
+});
+document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderRecent(); renderGrid(); });
+
+if(!GAMES.length){ document.getElementById("feat").remove(); }else{ renderFeat(); }
+renderTabs(); renderRecent(); renderGrid();
+const hashId = location.hash.slice(1);
+if(hashId && GAMES.some(g=>g.id===hashId) && canFrame) openGame(hashId);
+}
+</script>
+</body>
+</html>
