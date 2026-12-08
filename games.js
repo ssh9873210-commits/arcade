@@ -44,7 +44,7 @@ window.GAMES = [
     id: "space", title: "별과 우주 디펜스", cat: "act",
     url: "https://ssh9873210-commits.github.io/8/",
     date: "2026-11-25", tags: ["과학", "디펜스"], art: "space",
-    desc: "유닛을 배치하고 같은 유닛을 모아 별을 올리며 우주를 지키는 디펜스 게임이에요."
+    desc: "유닛을 배치하고 조합을 완성해 몰려드는 우주 괴물을 물리치자!"
   },
   {
     id: "star", title: "별 키우기 대모험", cat: "puz",
