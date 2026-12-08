@@ -10,10 +10,10 @@
 <style>
 /* VOICE occasion: a school-hall arcade, playful but tidy
    IDEA a flash-game portal shelf: featured cabinet on top, tabs, rows of game cartridges
-   PICTURE each game gets its own drawn cartridge art; the newest one gets a big marquee
+   PICTURE each game gets its own drawn cartridge art
    COLOUR night arcade floor #12161f, coral #ff5d4f, lime #c6f05a, sky #5cc8ff
    TYPE Black Han Sans for titles + Noto Sans KR for text
-   LAYOUT marquee banner across the top, tabs row, 3-4 column grid; phone stacks to 1-2 columns */
+   LAYOUT tabs row on top, then a 3-4 column grid of games; phone shows 2 columns */
 :root{color-scheme:dark;--bg:#12161f;--panel:#1b2130;--panel2:#232b3d;--ink:#f3f1ea;--mute:#a7adbd;--line:#2e3850;--coral:#ff5d4f;--lime:#c6f05a;--sky:#5cc8ff;--gold:#ffc94a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -33,18 +33,12 @@ header{border-bottom:1px solid var(--line);background:#0d1118}
 .search input{all:unset;flex:1;font-size:16px;color:var(--ink)}
 .search input::placeholder{color:var(--mute)}
 .search:focus-within{border-color:var(--sky)}
-.marquee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;margin-top:24px;border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
-.marquee .art{position:relative;min-height:300px;cursor:pointer}
-.marquee .art svg{position:absolute;inset:0;width:100%;height:100%}
-.marquee .info{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:12px;justify-content:center}
 .badge{white-space:nowrap;line-height:1.5;display:inline-flex;align-self:flex-start;gap:6px;align-items:center;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--coral);color:#fff}
-.marquee h1{font:400 clamp(32px,4.4vw,50px)/1.2 "Black Han Sans",sans-serif;margin:0;letter-spacing:.01em;text-wrap:balance}
-.marquee p{margin:0;color:var(--mute);max-width:34em;font-size:16px;line-height:1.75}
 .play{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:12px;background:var(--lime);color:#14200a;font-weight:900;font-size:17px;cursor:pointer;text-decoration:none;align-self:flex-start;box-shadow:0 4px 0 #7da12a}
 .play:hover{filter:brightness(1.06)}
 .play:active{transform:translateY(3px);box-shadow:0 1px 0 #7da12a}
-.play:focus-visible,.tab:focus-visible,.hit:focus-visible,.recent a:focus-visible,.ver:focus-visible,.pbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 18px}
+.play:focus-visible,.tab:focus-visible,.hit:focus-visible,.ver:focus-visible,.pbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:32px 0 18px}
 .tab{white-space:nowrap;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
 .tab span{font-size:13px;color:var(--mute);font-weight:500}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -55,7 +49,6 @@ header{border-bottom:1px solid var(--line);background:#0d1118}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s,border-color .15s}
 .hit{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
-.marquee .art{display:block}
 .card:hover{transform:translateY(-4px);border-color:var(--sky)}
 .thumb{position:relative;aspect-ratio:16/10;background:#0b0e14}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%}
@@ -75,9 +68,6 @@ header{border-bottom:1px solid var(--line);background:#0d1118}
 .ver{display:inline-grid;place-items:center;text-decoration:none;color:inherit;min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;font-size:14px}
 .ver:hover{border-color:var(--sky)}
 .empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
-.recent{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:26px}
-.recent a{text-decoration:none;flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:15px}
-.recent a svg{width:64px;height:40px;border-radius:7px}
 footer{margin-top:56px;border-top:1px solid var(--line);background:#0d1118;color:var(--mute);font-size:14px}
 footer .wrap{padding-block:24px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 /* player */
@@ -106,7 +96,7 @@ html.locked header,html.locked main,html.locked footer{display:none}
 .player iframe{flex:1;width:100%;border:0;background:#000}
 .away{flex:1;display:grid;place-items:center;text-align:center;padding:24px}
 .away p{color:var(--mute);max-width:40ch;margin:0 auto 18px}
-@media(max-width:760px){.marquee{grid-template-columns:1fr}.marquee .art{min-height:220px}.search{width:100%;margin-left:0}}
+@media(max-width:760px){.search{width:100%;margin-left:0}}
 @media(max-width:600px){footer .esc{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.body{padding:10px 12px 12px}.body h3{font-size:16px}.body p{display:none}.date{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.card,.thumb .hover{transition:none}.card:hover{transform:none}}
 </style>
@@ -133,9 +123,7 @@ html.locked header,html.locked main,html.locked footer{display:none}
 </header>
 
 <main class="wrap">
-  <section class="marquee" id="feat"></section>
   <div class="tabs" id="tabs" role="toolbar" aria-label="게임 분류"></div>
-  <div id="recentBox"></div>
   <div class="sec"><h2 id="secTitle">전체 게임</h2><small id="secCount"></small></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -214,36 +202,17 @@ const art = (g, uid) => g.image
 
 /* ---------- state ---------- */
 let cat = "all", query = "";
-let recent = [];
-try { recent = JSON.parse(localStorage.getItem("arcade-recent")||"[]").filter(id=>GAMES.some(g=>g.id===id)); } catch(e) {}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = d => { const [y,m,dd] = d.split("-").map(Number); return `${y}. ${m}. ${dd}.`; };
 const newest = [...GAMES].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const isNew = g => g === newest[0] || g === newest[1];
 
 /* ---------- render ---------- */
-function renderFeat(){
-  const g = newest[0];
-  document.getElementById("feat").innerHTML = `
-    <a class="art" href="${esc(g.url)}" data-open="${g.id}" tabindex="-1" aria-label="${esc(g.title)} 실행">${art(g,"f")}</a>
-    <div class="info">
-      <span class="badge">새로 올라온 게임</span>
-      <h1>${esc(g.title)}</h1>
-      <p>${esc(g.desc)}</p>
-      <div class="meta" style="padding:0">${g.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}<span class="chip c-${g.cat}">${esc(CATNAME[g.cat]||"")}</span></div>
-      <a class="play" href="${esc(g.url)}" data-open="${g.id}">▶ 지금 하기</a>
-    </div>`;
-}
 function renderTabs(){
   document.getElementById("tabs").innerHTML = [{id:"all",name:"전체"}, ...CATS.filter(c=>GAMES.some(g=>g.cat===c.id))].map(c=>{
     const n = c.id==="all" ? GAMES.length : GAMES.filter(g=>g.cat===c.id).length;
     return `<button class="tab" type="button" data-cat="${c.id}" aria-pressed="${c.id===cat}">${c.name} <span>${n}</span></button>`;
   }).join("");
-}
-function renderRecent(){
-  const box = document.getElementById("recentBox");
-  if(!recent.length || query){ box.innerHTML = ""; return; }
-  box.innerHTML = `<div class="sec"><h2>최근에 한 게임</h2></div><div class="recent">${recent.slice(0,5).map(id=>{const g=GAMES.find(x=>x.id===id);return `<a href="${esc(g.url)}" data-open="${g.id}">${art(g,"r")}${esc(g.title)}</a>`}).join("")}</div>`;
 }
 function renderGrid(){
   const q = query.trim().toLowerCase();
@@ -265,17 +234,12 @@ function renderGrid(){
 }
 
 /* ---------- player ---------- */
-function remember(id){
-  recent = [id, ...recent.filter(x=>x!==id)].slice(0,5);
-  try { localStorage.setItem("arcade-recent", JSON.stringify(recent)); } catch(e) {}
-}
 const player = document.getElementById("player"), stage = document.getElementById("pStage");
 const canFrame = /github\.io$|^localhost$|^127\./.test(location.hostname);
 let lastFocus = null;
 function openGame(id, fromHistory){
   const g = GAMES.find(x=>x.id===id); if(!g) return;
   const url = g.url;
-  remember(id);
   lastFocus = document.activeElement;
   document.getElementById("pTitle").textContent = g.title;
   document.getElementById("pNew").href = url;
@@ -295,7 +259,6 @@ function hideGame(){
   player.classList.remove("on");
   stage.innerHTML = "";
   document.body.style.overflow = "";
-  renderRecent();
   if(lastFocus && lastFocus.focus) lastFocus.focus();
 }
 document.getElementById("pClose").addEventListener("click", closeGame);
@@ -308,13 +271,12 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-open]");
-  if(t){ if(canFrame){ e.preventDefault(); openGame(t.dataset.open); } else { remember(t.dataset.open); } return; }
+  if(t){ if(canFrame){ e.preventDefault(); openGame(t.dataset.open); } return; }
   const c = e.target.closest("[data-cat]"); if(c){ cat = c.dataset.cat; renderTabs(); renderGrid(); }
 });
-document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderRecent(); renderGrid(); });
+document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderGrid(); });
 
-if(!GAMES.length){ document.getElementById("feat").remove(); }else{ renderFeat(); }
-renderTabs(); renderRecent(); renderGrid();
+renderTabs(); renderGrid();
 window.addEventListener("popstate", () => {
   const id = location.hash.slice(1);
   if(canFrame && id && GAMES.some(g=>g.id===id)) openGame(id, true); else hideGame();
