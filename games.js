@@ -49,7 +49,7 @@ window.GAMES = [
   {
     id: "star", title: "별 키우기 대모험", cat: "puz",
     url: "https://ssh9873210-commits.github.io/star_raise/",
-    date: "2026-11-20", tags: ["과학", "블록 바꾸기"], art: "star",
+    date: "2026-11-20", tags: ["과학", "블록 바꾸기"], image: "thumbs/star.jpg",
     desc: "이웃한 블록을 바꿔 같은 색을 맞추며 10개 스테이지를 지나 별을 키워요."
   }
 ];
