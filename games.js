@@ -37,13 +37,13 @@ window.GAMES = [
   {
     id: "elec", title: "전기와 자기 서바이벌", cat: "act",
     url: "https://ssh9873210-commits.github.io/7/",
-    date: "2026-11-27", tags: ["과학", "서바이벌"], art: "elec",
+    date: "2026-11-27", tags: ["과학", "서바이벌"], image: "thumbs/elec.png",
     desc: "몰려오는 누전 몬스터를 피하며 무기와 강화 효과를 모아 끝까지 살아남아요."
   },
   {
     id: "space", title: "별과 우주 디펜스", cat: "act",
     url: "https://ssh9873210-commits.github.io/8/",
-    date: "2026-11-25", tags: ["과학", "디펜스"], art: "space",
+    date: "2026-11-25", tags: ["과학", "디펜스"], image: "thumbs/space.jpg",
     desc: "유닛을 배치하고 조합을 완성해 몰려드는 우주 괴물을 물리치자!"
   },
   {
