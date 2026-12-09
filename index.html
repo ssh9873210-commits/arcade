@@ -136,7 +136,8 @@ html.locked header,html.locked main{display:none}
   <div id="pStage" style="flex:1;display:flex;flex-direction:column"></div>
 </div>
 
-<script src="games.js"></script>
+<!-- 게임 목록은 자주 바뀌므로 저장된 예전 파일 대신 항상 새로 받아 온다 -->
+<script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 {
 const CATS = (window.CATS || []);
