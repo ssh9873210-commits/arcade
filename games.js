@@ -29,6 +29,12 @@ window.CATS = [
 
 window.GAMES = [
   {
+    id: "blukus", title: "블록 퍼즐", cat: "puz",
+    url: "https://ssh9873210-commits.github.io/blukus/",
+    date: "2026-12-09", tags: ["퍼즐", "랭킹"], art: "blokus",
+    desc: "모양이 다른 블록을 돌리고 뒤집어 그림을 빈틈없이 채워요. 50라운드에 도전하고 반 친구들과 랭킹을 겨뤄요."
+  },
+  {
     id: "stock", title: "골드 주식 게임", cat: "cls",
     url: "https://ssh9873210-commits.github.io/stock/",
     date: "2026-12-08", tags: ["경제", "단체전"], art: "stock",
