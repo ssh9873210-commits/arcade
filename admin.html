@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>오락실 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12161f;--panel:#1b2130;--panel2:#232b3d;--ink:#f3f1ea;--mute:#a7adbd;--line:#2e3850;--coral:#ff5d4f;--lime:#c6f05a;--sky:#5cc8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(16px,4vw) 64px}
+h1{font:400 32px/1.25 "Black Han Sans",sans-serif;letter-spacing:.01em;margin:8px 0 4px}
+h1 i{font-style:normal;color:var(--lime)}
+.sub{color:var(--mute);margin:0 0 24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+.box h2{font:400 22px/1.3 "Black Han Sans",sans-serif;letter-spacing:.01em;margin:0 0 4px}
+.box p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=password]{height:48px;border-radius:12px;border:2px solid var(--line);background:#0d1118;padding:0 14px;font-size:18px;flex:1 1 180px}
+input:focus{outline:none;border-color:var(--sky)}
+.btn{height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--lime);color:#14200a;font-weight:900;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--coral);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,.sw:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.msg{min-height:1.6em;margin-top:8px;font-weight:700;font-size:15px}
+.msg.ok{color:var(--lime)}.msg.err{color:var(--coral)}
+.now{font:400 40px/1.2 "Black Han Sans",sans-serif;letter-spacing:.08em;color:var(--lime)}
+.games{display:flex;flex-direction:column;gap:10px}
+.game{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.game img,.game .ph{width:88px;height:55px;border-radius:8px;object-fit:cover;flex:none;background:#0b0e14}
+.game .ph{display:grid;place-items:center;font:400 26px/1 "Black Han Sans",sans-serif;color:var(--sky)}
+.game .t{flex:1}
+.game b{display:block;font-size:17px;line-height:1.4}
+.game small{color:var(--mute);font-size:13px}
+.game.off{opacity:.55}
+.game.off b{text-decoration:line-through}
+.sw{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#0d1118;cursor:pointer;font-weight:800;font-size:15px}
+.sw i{width:38px;height:22px;border-radius:999px;background:#3a4660;position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] i{background:var(--lime)}
+.sw[aria-checked=true] i::after{left:19px}
+.login{max-width:420px;margin:12vh auto 0}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:var(--sky)}
+@media(max-width:520px){.game img,.game .ph{width:64px;height:40px}.sw span{display:none}}
+@media(prefers-reduced-motion:reduce){.sw i::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <form class="box login" id="loginBox" autocomplete="off">
+    <h1>과학T의 <i>오락실</i> 관리</h1>
+    <p>선생님 관리자 비밀번호를 입력하세요.</p>
+    <div class="row">
+      <input id="adminPw" type="password" aria-label="관리자 비밀번호" autofocus>
+      <button class="btn" type="submit">들어가기</button>
+    </div>
+    <div class="msg err" id="loginMsg" role="alert"></div>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="top">
+      <h1>과학T의 <i>오락실</i> 관리</h1>
+      <div class="row"><a href="./" target="_blank" rel="noopener">오락실 열기 ↗</a><button class="btn ghost" id="logout" type="button">나가기</button></div>
+    </div>
+    <p class="sub">여기서 바꾸면 학생 화면에 10초 안에 반영돼요.</p>
+
+    <section class="box">
+      <h2>입장 비밀번호</h2>
+      <p>지금 비밀번호</p>
+      <div class="now" id="nowPw">-</div>
+      <p style="margin-top:14px">새 비밀번호로 바꾸면 이미 들어와 있던 학생들도 새 비밀번호를 다시 입력해야 해요. 비워 두면 비밀번호 없이 열려요.</p>
+      <div class="row">
+        <input id="newPw" type="text" inputmode="numeric" placeholder="새 비밀번호" aria-label="새 입장 비밀번호">
+        <button class="btn" id="savePw" type="button">바꾸기</button>
+      </div>
+      <div class="msg" id="pwMsg" role="status"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn warn" id="kick" type="button">지금 있는 학생 모두 내보내기</button>
+      </div>
+      <p style="margin:8px 0 0;font-size:14px">비밀번호는 그대로 두고, 들어와 있던 학생들만 비밀번호를 다시 입력하게 해요.</p>
+    </section>
+
+    <section class="box">
+      <h2>게임 보이기 · 숨기기</h2>
+      <p>숨긴 게임은 학생 목록에서 사라지고, 그 게임을 하던 학생은 오락실 목록으로 돌아가요.</p>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn ghost" id="allOn" type="button">모두 보이기</button>
+        <button class="btn ghost" id="allOff" type="button">모두 숨기기</button>
+      </div>
+      <div class="games" id="games"></div>
+      <div class="msg" id="gameMsg" role="status"></div>
+    </section>
+
+    <section class="box">
+      <h2>관리자 비밀번호 바꾸기</h2>
+      <p>이 관리 화면에 들어올 때 쓰는 비밀번호예요. 4글자 이상으로 정하세요.</p>
+      <div class="row">
+        <input id="newAdmin" type="password" placeholder="새 관리자 비밀번호" aria-label="새 관리자 비밀번호">
+        <button class="btn ghost" id="saveAdmin" type="button">바꾸기</button>
+      </div>
+      <div class="msg" id="adminMsg" role="status"></div>
+    </section>
+  </div>
+</div>
+
+<script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script><script src="settings.js?t=' + Date.now() + '"><\/script>');</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GAMES = (window.GAMES || []).filter(g => g && g.id && g.title).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e) { return null; } },
+             set(k,v){ try { sessionStorage.setItem(k, v); } catch(e) {} },
+             del(k){ try { sessionStorage.removeItem(k); } catch(e) {} } };
+let admin = "", state = { entry_pw: "", hidden: [] };
+
+function say(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+function errText(e){
+  if(/bad_admin/.test(e.message)) return "관리자 비밀번호가 맞지 않아요";
+  if(/admin_too_short/.test(e.message)) return "4글자 이상으로 정해 주세요";
+  if(!e.server) return "서버에 연결할 수 없어요. 인터넷을 확인하고 다시 해 보세요";
+  return "저장하지 못했어요: " + e.message;
+}
+function render(){
+  $("nowPw").textContent = state.entry_pw ? state.entry_pw : "(비밀번호 없음)";
+  const hid = new Set(state.hidden || []);
+  $("games").innerHTML = GAMES.map(g => {
+    const on = !hid.has(g.id);
+    return `<div class="game ${on ? "" : "off"}">
+      ${g.image ? `<img src="${esc(g.image)}" alt="">` : `<span class="ph">${esc([...g.title][0]||"")}</span>`}
+      <div class="t"><b>${esc(g.title)}</b><small>${on ? "학생에게 보여요" : "숨김"}</small></div>
+      <button class="sw" type="button" role="switch" aria-checked="${on}" data-id="${esc(g.id)}" aria-label="${esc(g.title)} 보이기"><span>${on ? "보이기" : "숨김"}</span><i></i></button>
+    </div>`;
+  }).join("") || `<p>games.js에 게임이 없어요.</p>`;
+}
+async function call(args){
+  const r = await window.arcadeRpc("arcade_admin_set", Object.assign({ p_admin: admin }, args));
+  state = Object.assign(state, r); render(); return r;
+}
+async function login(pwd, quiet){
+  try {
+    state = await window.arcadeRpc("arcade_admin_get", { p_admin: pwd });
+    admin = pwd; ss.set("arcade-admin", pwd);
+    $("loginBox").hidden = true; $("panel").hidden = false; render();
+  } catch(e) {
+    ss.del("arcade-admin");
+    if(!quiet) say($("loginMsg"), errText(e), false);
+  }
+}
+$("loginBox").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = e.currentTarget.querySelector("button"); b.disabled = true;
+  await login($("adminPw").value, false); b.disabled = false;
+});
+$("logout").addEventListener("click", () => { ss.del("arcade-admin"); location.reload(); });
+
+$("savePw").addEventListener("click", async e => {
+  const v = $("newPw").value.trim(), b = e.currentTarget;
+  if(v === state.entry_pw){ say($("pwMsg"), "지금 비밀번호와 같아요", false); return; }
+  b.disabled = true;
+  try { await call({ p_entry_pw: v }); $("newPw").value = ""; say($("pwMsg"), v ? `입장 비밀번호를 ${v}(으)로 바꿨어요` : "비밀번호 없이 들어갈 수 있게 바꿨어요", true); }
+  catch(err){ say($("pwMsg"), errText(err), false); }
+  b.disabled = false;
+});
+$("newPw").addEventListener("keydown", e => { if(e.key === "Enter") $("savePw").click(); });
+$("kick").addEventListener("click", async e => {
+  const b = e.currentTarget; b.disabled = true;
+  try { await call({ p_kick: true }); say($("pwMsg"), "들어와 있던 학생들이 10초 안에 비밀번호 화면으로 돌아가요", true); }
+  catch(err){ say($("pwMsg"), errText(err), false); }
+  b.disabled = false;
+});
+
+async function setHidden(list, note){
+  try { await call({ p_hidden: list }); say($("gameMsg"), note, true); }
+  catch(err){ say($("gameMsg"), errText(err), false); render(); }
+}
+$("games").addEventListener("click", e => {
+  const b = e.target.closest(".sw"); if(!b) return;
+  const id = b.dataset.id, hid = new Set(state.hidden || []);
+  const g = GAMES.find(x => x.id === id);
+  if(hid.has(id)) hid.delete(id); else hid.add(id);
+  setHidden([...hid], `${g ? g.title : id}: ${hid.has(id) ? "숨겼어요" : "다시 보이게 했어요"}`);
+});
+$("allOn").addEventListener("click", () => setHidden([], "모든 게임을 보이게 했어요"));
+$("allOff").addEventListener("click", () => setHidden(GAMES.map(g => g.id), "모든 게임을 숨겼어요"));
+
+$("saveAdmin").addEventListener("click", async e => {
+  const v = $("newAdmin").value.trim(), b = e.currentTarget;
+  if(v.length < 4){ say($("adminMsg"), "4글자 이상으로 정해 주세요", false); return; }
+  b.disabled = true;
+  try { await call({ p_new_admin: v }); admin = v; ss.set("arcade-admin", v); $("newAdmin").value = ""; say($("adminMsg"), "관리자 비밀번호를 바꿨어요. 잊지 않게 적어 두세요", true); }
+  catch(err){ say($("adminMsg"), errText(err), false); }
+  b.disabled = false;
+});
+
+const saved = ss.get("arcade-admin");
+if(saved) login(saved, true);
+}
+</script>
+</body>
+</html>

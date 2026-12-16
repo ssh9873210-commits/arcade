@@ -87,6 +87,9 @@ html.locked header,html.locked main{display:none}
 .lockbox input:focus{outline:none;border-color:var(--sky)}
 .lockbox .play{white-space:nowrap;align-self:stretch}
 .lockbox .err{color:var(--coral);font-weight:700;min-height:1.4em}
+.toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font-weight:800;padding:12px 20px;border-radius:12px;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.lockbox button:disabled{opacity:.6;cursor:wait}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
@@ -103,7 +106,7 @@ html.locked header,html.locked main{display:none}
   <form class="lockbox" id="lockForm" autocomplete="off">
     <svg viewBox="0 0 42 42" aria-hidden="true"><rect x="3" y="6" width="36" height="30" rx="8" fill="#ff5d4f"/><rect x="3" y="6" width="36" height="12" rx="6" fill="#ff7a6e"/><circle cx="14" cy="24" r="5" fill="#12161f"/><rect x="11" y="23" width="6" height="2" fill="#c6f05a"/><rect x="13" y="21" width="2" height="6" fill="#c6f05a"/><circle cx="27" cy="22" r="2.6" fill="#5cc8ff"/><circle cx="32" cy="27" r="2.6" fill="#ffc94a"/></svg>
     <h1>과학T의 오락실</h1>
-    <p>입장 비밀번호를 입력하세요</p>
+    <p id="lockMsg">입장 비밀번호를 입력하세요</p>
     <input id="pw" type="password" inputmode="numeric" aria-label="비밀번호" autofocus>
     <div class="err" id="pwErr" role="alert"></div>
     <button class="play" type="submit">입장하기</button>
@@ -126,6 +129,7 @@ html.locked header,html.locked main{display:none}
 </main>
 
 
+<div class="toast" id="toast" role="status"></div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="pbar">
     <button class="pbtn home" id="pClose" type="button">← 오락실로 돌아가기</button>
@@ -137,7 +141,7 @@ html.locked header,html.locked main{display:none}
 </div>
 
 <!-- 게임 목록은 자주 바뀌므로 저장된 예전 파일 대신 항상 새로 받아 온다 -->
-<script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>');</script>
+<script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script><script src="settings.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 {
 const CATS = (window.CATS || []);
@@ -201,17 +205,21 @@ const art = (g, uid) => g.image
 let cat = "all", query = "";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const newest = [...GAMES].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+let hidden = new Set();
+const shown = () => newest.filter(g => !hidden.has(g.id));
 
 /* ---------- render ---------- */
 function renderTabs(){
-  document.getElementById("tabs").innerHTML = [{id:"all",name:"전체"}, ...CATS.filter(c=>GAMES.some(g=>g.cat===c.id))].map(c=>{
-    const n = c.id==="all" ? GAMES.length : GAMES.filter(g=>g.cat===c.id).length;
+  const vis = shown();
+  if(cat !== "all" && !vis.some(g=>g.cat===cat)) cat = "all";
+  document.getElementById("tabs").innerHTML = [{id:"all",name:"전체"}, ...CATS.filter(c=>vis.some(g=>g.cat===c.id))].map(c=>{
+    const n = c.id==="all" ? vis.length : vis.filter(g=>g.cat===c.id).length;
     return `<button class="tab" type="button" data-cat="${c.id}" aria-pressed="${c.id===cat}">${c.name} <span>${n}</span></button>`;
   }).join("");
 }
 function renderGrid(){
   const q = query.trim().toLowerCase();
-  const list = newest.filter(g => (cat==="all"||g.cat===cat) && (!q || (g.title+" "+g.tags.join(" ")+" "+g.desc).toLowerCase().includes(q)));
+  const list = shown().filter(g => (cat==="all"||g.cat===cat) && (!q || (g.title+" "+g.tags.join(" ")+" "+g.desc).toLowerCase().includes(q)));
   document.getElementById("secTitle").textContent = q ? `‘${query.trim()}’ 찾은 게임` : (cat==="all" ? "전체 게임" : (CATNAME[cat]||""));
   document.getElementById("secCount").textContent = `${list.length}개`;
   document.getElementById("grid").innerHTML = list.length ? list.map(g=>`
@@ -225,16 +233,17 @@ function renderGrid(){
       <div class="body" style="padding-top:8px;flex:0">
         <div class="meta">${g.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
       </div>
-    </div>`).join("") : `<div class="empty">찾는 게임이 없어요. 다른 이름으로 찾아보세요.</div>`;
+    </div>`).join("") : `<div class="empty">${q ? "찾는 게임이 없어요. 다른 이름으로 찾아보세요." : "지금은 열려 있는 게임이 없어요."}</div>`;
 }
 
 /* ---------- player ---------- */
 const player = document.getElementById("player"), stage = document.getElementById("pStage");
 const canFrame = /github\.io$|^localhost$|^127\./.test(location.hostname);
-let lastFocus = null;
+let lastFocus = null, playing = null;
 function openGame(id, fromHistory){
-  const g = GAMES.find(x=>x.id===id); if(!g) return;
+  const g = GAMES.find(x=>x.id===id); if(!g || hidden.has(id)) return;
   const url = g.url;
+  playing = id;
   lastFocus = document.activeElement;
   document.getElementById("pTitle").textContent = g.title;
   document.getElementById("pNew").href = url;
@@ -253,6 +262,7 @@ function hideGame(){
   if(!player.classList.contains("on")) return;
   player.classList.remove("on");
   stage.innerHTML = "";
+  playing = null;
   document.body.style.overflow = "";
   if(lastFocus && lastFocus.focus) lastFocus.focus();
 }
@@ -271,38 +281,84 @@ document.addEventListener("click", e => {
 });
 document.getElementById("q").addEventListener("input", e => { query = e.target.value; renderGrid(); });
 
-renderTabs(); renderGrid();
 window.addEventListener("popstate", () => {
   const id = location.hash.slice(1);
-  if(canFrame && id && GAMES.some(g=>g.id===id)) openGame(id, true); else hideGame();
+  if(canFrame && id && GAMES.some(g=>g.id===id) && !hidden.has(id)) openGame(id, true); else hideGame();
 });
 function start(){
   const id = location.hash.slice(1);
-  if(id && GAMES.some(g=>g.id===id) && canFrame) openGame(id, true);
+  if(id && GAMES.some(g=>g.id===id) && !hidden.has(id) && canFrame) openGame(id, true);
 }
 
-/* ---------- password gate ---------- */
-const PW = String(window.ARCADE_PASSWORD ?? "").trim();
+/* ---------- password gate + live settings ---------- */
+const BACKUP_PW = String(window.ARCADE_PASSWORD ?? "").trim();
 const root = document.documentElement;
-let saved = null;
-try { saved = sessionStorage.getItem("arcade-pass"); } catch(e) {}
-if(!PW || saved === PW){ root.classList.remove("locked"); start(); }
-else {
-  const pw = document.getElementById("pw");
-  setTimeout(() => pw.focus(), 50);
-  document.getElementById("lockForm").addEventListener("submit", e => {
-    e.preventDefault();
-    if(pw.value.trim() === PW){
-      try { sessionStorage.setItem("arcade-pass", PW); } catch(err) {}
-      root.classList.remove("locked"); start();
-    } else {
-      const box = e.currentTarget;
-      document.getElementById("pwErr").textContent = "비밀번호가 맞지 않아요";
-      pw.value = ""; pw.focus();
-      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
-    }
-  });
+const pw = document.getElementById("pw"), pwErr = document.getElementById("pwErr"), lockMsg = document.getElementById("lockMsg");
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e) { return null; } },
+             set(k,v){ try { sessionStorage.setItem(k, v); } catch(e) {} } };
+let online = true, myVer = ss.get("arcade-ver"), unlocked = false, started = false;
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove("on"), 4000);
 }
+function applyHidden(list){
+  const next = new Set(Array.isArray(list) ? list : []);
+  const changed = next.size !== hidden.size || [...next].some(x => !hidden.has(x));
+  hidden = next;
+  if(playing && hidden.has(playing)){ closeGame(); toast("선생님이 이 게임을 잠시 닫았어요"); }
+  if(changed || !started){ renderTabs(); renderGrid(); }
+}
+function unlock(){
+  unlocked = true; root.classList.remove("locked");
+  if(!started){ started = true; renderTabs(); renderGrid(); start(); }
+}
+function lock(msg){
+  unlocked = false;
+  if(playing) closeGame();
+  root.classList.add("locked");
+  lockMsg.textContent = msg || "입장 비밀번호를 입력하세요";
+  pw.value = ""; setTimeout(() => pw.focus(), 50);
+}
+async function refresh(first){
+  try {
+    const st = await window.arcadeRpc("arcade_state", {}, first ? 6000 : 8000);
+    online = true;
+    applyHidden(st && st.hidden);
+    const ver = String(st && st.ver);
+    if(st && st.locked === false){ myVer = ver; ss.set("arcade-ver", ver); if(!unlocked) unlock(); return; }
+    if(myVer === ver){ if(!unlocked) unlock(); }
+    else if(unlocked || first){ lock(unlocked ? "비밀번호가 바뀌었어요. 새 비밀번호를 입력하세요" : ""); }
+  } catch(e) {
+    if(first){
+      online = false;
+      if(ss.get("arcade-ver") === "offline") unlock(); else lock("");
+    }
+  }
+}
+document.getElementById("lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const box = e.currentTarget, val = pw.value.trim(), btn = box.querySelector("button");
+  pwErr.textContent = ""; btn.disabled = true;
+  let ok = false;
+  try {
+    const ver = await window.arcadeRpc("arcade_enter", { p_pw: val });
+    online = true;
+    if(ver !== null && ver !== undefined){ myVer = String(ver); ss.set("arcade-ver", myVer); ok = true; }
+  } catch(err) {
+    if(!err.server && BACKUP_PW && val === BACKUP_PW){ online = false; myVer = "offline"; ss.set("arcade-ver", "offline"); ok = true; }
+    else if(!err.server){ pwErr.textContent = "서버에 연결할 수 없어요. 잠시 뒤 다시 해 보세요"; btn.disabled = false; return; }
+  }
+  btn.disabled = false;
+  if(ok){ unlock(); refresh(false); return; }
+  pwErr.textContent = "비밀번호가 맞지 않아요";
+  pw.value = ""; pw.focus();
+  box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+});
+refresh(true);
+setInterval(() => { if(!document.hidden) refresh(false); }, 10000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(false); });
 }
 </script>
 </body>
