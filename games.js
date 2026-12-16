@@ -29,6 +29,12 @@ window.CATS = [
 
 window.GAMES = [
   {
+    id: "breaker", title: "코스믹 브레이커", cat: "act",
+    url: "https://ssh9873210-commits.github.io/arkanoid/",
+    date: "2026-12-16", tags: ["우주", "벽돌깨기", "랭킹"], image: "thumbs/breaker.jpg",
+    desc: "공을 튕겨 운석 블록을 부수고 연구실에서 함선을 강화하며 30스테이지에 도전해요. 점수를 등록해 TOP 15 랭킹에 이름을 올려요."
+  },
+  {
     id: "blukus", title: "블록 퍼즐", cat: "puz",
     url: "https://ssh9873210-commits.github.io/blukus/",
     date: "2026-12-09", tags: ["퍼즐", "랭킹"], art: "blokus",
