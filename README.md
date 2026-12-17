@@ -14,7 +14,19 @@
 - **게임 보이기 · 숨기기**: 스위치를 끄면 학생 목록에서 10초 안에 사라지고, 그 게임을 하던 학생은 목록으로 돌아가요.
 - 설정은 Supabase(블록 퍼즐과 같은 프로젝트)의 `arcade_settings` 표에 저장돼요. 학생은 이 표를 직접 볼 수 없어요. 서버 설정은 `supabase.sql`에 있어요.
 - 서버에 연결이 안 될 때(예: Supabase 일시정지)는 `games.js`의 비상용 비밀번호로만 들어갈 수 있고, 숨긴 게임도 다 보여요.
-- 숨긴 게임도 게임 주소를 직접 아는 학생은 들어갈 수 있어요. 오락실 목록에서만 사라져요.
+- 게임마다 **오락실 전용 잠금**이 들어 있어서, 게임 주소로 직접 열면 오락실로 넘어가요. 그래서 숨긴 게임은 주소를 알아도 할 수 없어요.
+
+## 오락실 전용 잠금 (새 게임에도 넣어 주세요)
+
+게임 첫 화면 HTML의 `<meta charset ...>` 바로 뒤에 아래 한 줄을 넣고, 끝의 `#게임id`를 `games.js`의 id로 바꿔요.
+"오락실 전용으로 만들어줘"라고 Claude에게 말해도 돼요. 진행자·관리자 화면에는 넣지 않아요.
+
+```html
+<script id="arcade-only-gate">/* 과학T의 오락실 전용: 게임 주소로 직접 열면 오락실로 보내요 */(function(){if(location.hostname!=='ssh9873210-commits.github.io')return;var ok=false;try{ok=window.top!==window.self&&/^\/arcade(\/|$)/.test(window.top.location.pathname);}catch(e){}if(!ok){document.documentElement.style.visibility='hidden';location.replace('https://ssh9873210-commits.github.io/arcade/#게임id');}})();</script>
+```
+
+- 내 컴퓨터에서 파일을 열어 시험할 때는 잠금이 작동하지 않아요(실제 주소에서만 작동).
+- 학생용 잠금이에요. 컴퓨터를 잘 아는 학생이 작정하고 우회하면 뚫릴 수 있어요.
 
 ## 새 게임 추가하는 법
 

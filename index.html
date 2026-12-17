@@ -142,7 +142,6 @@ html.locked header,html.locked main{display:none}
     <button class="pbtn home" id="pClose" type="button">← 오락실로 돌아가기</button>
     <h2 id="pTitle"></h2>
     <button class="pbtn" id="pFull" type="button">전체 화면</button>
-    <a class="pbtn" id="pNew" href="#" target="_blank" rel="noopener">새 창으로</a>
   </div>
   <div id="pStage" style="flex:1;display:flex;flex-direction:column"></div>
 </div>
@@ -253,7 +252,6 @@ function openGame(id, fromHistory){
   playing = id;
   lastFocus = document.activeElement;
   document.getElementById("pTitle").textContent = g.title;
-  document.getElementById("pNew").href = url;
   stage.innerHTML = `<iframe src="${url}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`;
   player.classList.add("on");
   document.body.style.overflow = "hidden";
@@ -294,7 +292,9 @@ window.addEventListener("popstate", () => {
 });
 function start(){
   const id = location.hash.slice(1);
-  if(id && GAMES.some(g=>g.id===id) && !hidden.has(id) && canFrame) openGame(id, true);
+  if(!id || !GAMES.some(g=>g.id===id)) return;
+  if(hidden.has(id)){ history.replaceState(null, "", location.pathname + location.search); toast("지금은 열려 있지 않은 게임이에요"); return; }
+  if(canFrame) openGame(id, true);
 }
 
 /* ---------- password gate + live settings ---------- */
