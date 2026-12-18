@@ -37,7 +37,7 @@ window.GAMES = [
     id: "minigame", title: "미니게임 올림픽", cat: "cls",
     url: "https://ssh9873210-commits.github.io/minigame/",
     date: "2026-12-16", tags: ["단체전", "크리스마스", "13종"], image: "thumbs/minigame.jpg",
-    desc: "선생님이 방을 열면 게임 코드와 닉네임으로 들어가요. 13가지 미니게임을 하며 점수를 모아 마지막에 최종 순위를 발표해요."
+    desc: "선생님이 방을 열면 게임 코드와 닉네임으로 들어가요. 다양한 미니게임을 하며 점수를 모아 마지막에 최종 순위를 발표해요."
   },
   {
     id: "breaker", title: "코스믹 브레이커", cat: "act",
