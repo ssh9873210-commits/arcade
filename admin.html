@@ -31,6 +31,18 @@ input:focus{outline:none;border-color:var(--sky)}
 .msg{min-height:1.6em;margin-top:8px;font-weight:700;font-size:15px}
 .msg.ok{color:var(--lime)}.msg.err{color:var(--coral)}
 .now{font:400 40px/1.2 "Black Han Sans",sans-serif;letter-spacing:.08em;color:var(--lime)}
+.hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.hosts button{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px;cursor:pointer}
+.hosts button:hover{border-color:var(--lime)}
+.hosts img{width:72px;height:45px;object-fit:cover;border-radius:8px;flex:none;background:#0d1018}
+.hosts b{display:block;font-size:16px}.hosts small{color:var(--mute);font-size:13px}
+#hostView{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+#hostView[hidden]{display:none}
+#hostView .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#hostView .bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hostView .bar .btn{padding:8px 14px;font-size:14px}
+#hostView iframe{flex:1;width:100%;border:0;background:#fff}
+body.hosting{overflow:hidden}
 .rtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .rtabs button{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer}
 .rtabs button[aria-selected="true"]{background:var(--lime);color:#12161f;border-color:var(--lime)}
@@ -87,6 +99,12 @@ a{color:var(--sky)}
     <p class="sub">여기서 바꾸면 학생 화면에 10초 안에 반영돼요.</p>
 
     <section class="box">
+      <h2>🎤 진행자 화면</h2>
+      <p>선생님이 방을 만들고 진행하는 게임이에요. 진행자 화면은 이 관리 페이지에서만 열려요. 화면에 띄울 때는 '전체 화면'을 눌러요.</p>
+      <div class="hosts" id="hosts"></div>
+    </section>
+
+    <section class="box">
       <h2>입장 비밀번호</h2>
       <p>지금 비밀번호</p>
       <div class="now" id="nowPw">-</div>
@@ -138,6 +156,9 @@ a{color:var(--sky)}
   </div>
 </div>
 
+<div id="hostView" hidden>
+  <div class="bar"><button class="btn ghost" id="hostClose" type="button">← 관리 화면으로</button><b id="hostTitle"></b><button class="btn ghost" id="hostFull" type="button">⛶ 전체 화면</button></div>
+</div>
 <script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script><script src="settings.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -176,7 +197,7 @@ async function login(pwd, quiet){
   try {
     state = await window.arcadeRpc("arcade_admin_get", { p_admin: pwd });
     admin = pwd; ss.set("arcade-admin", pwd);
-    $("loginBox").hidden = true; $("panel").hidden = false; render(); loadRank();
+    $("loginBox").hidden = true; $("panel").hidden = false; render(); loadRank(); { const m = location.hash.match(/^#host-(\w+)/); if(m) openHost(m[1], false); }
   } catch(e) {
     ss.del("arcade-admin");
     if(!quiet) say($("loginMsg"), errText(e), false);
@@ -204,6 +225,37 @@ $("kick").addEventListener("click", async e => {
   catch(err){ say($("pwMsg"), errText(err), false); }
   b.disabled = false;
 });
+
+// 진행자 화면 (게임 쪽 host 페이지는 이 페이지 안에서 로그인했을 때만 열려요: arcade-host-gate)
+const HOSTS = [
+  { id: "minigame", url: "https://ssh9873210-commits.github.io/minigame/host.html", note: "방 만들기 · 라운드 진행" },
+  { id: "stock",    url: "https://ssh9873210-commits.github.io/stock/host.html",    note: "방 만들기 · 장 진행" },
+].map(h => { const g = GAMES.find(x => x.id === h.id) || {}; return Object.assign({ title: g.title || h.id, image: g.image }, h); });
+$("hosts").innerHTML = HOSTS.map(h => `<button type="button" data-h="${esc(h.id)}">${h.image ? `<img src="${esc(h.image)}" alt="">` : ""}<span><b>${esc(h.title)}</b><small>${esc(h.note)}</small></span></button>`).join("");
+function openHost(id, push){
+  const h = HOSTS.find(x => x.id === id); if(!h || !admin) return;
+  $("hostTitle").textContent = `${h.title} · 진행자 화면`;
+  // 매번 새 iframe을 만들어야 브라우저 '뒤로'가 iframe 기록에 걸리지 않아요
+  const old = $("hostFrame"); if(old) old.remove();
+  const f = document.createElement("iframe");
+  f.id = "hostFrame"; f.title = "진행자 화면"; f.allow = "fullscreen; autoplay; clipboard-write; screen-wake-lock"; f.allowFullscreen = true;
+  f.src = h.url; $("hostView").appendChild(f);
+  $("hostView").hidden = false; document.body.classList.add("hosting");
+  if(push) history.pushState({ host: id }, "", "#host-" + id);
+}
+function closeHost(){
+  const f = $("hostFrame"); if(f) f.remove();
+  $("hostView").hidden = true; document.body.classList.remove("hosting");
+  if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if(/^#host-/.test(location.hash)) history.replaceState(null, "", location.pathname);
+}
+$("hosts").addEventListener("click", e => { const b = e.target.closest("button[data-h]"); if(b) openHost(b.dataset.h, true); });
+$("hostClose").addEventListener("click", () => {
+  if(!confirm("진행자 화면을 닫을까요? 진행 중인 게임은 다시 들어가야 해요.")) return;
+  if(history.state && history.state.host) history.back(); else closeHost();
+});
+$("hostFull").addEventListener("click", () => { const v = $("hostView"); (document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen()).catch(() => {}); });
+window.addEventListener("popstate", () => { if(!$("hostView").hidden) closeHost(); });
 
 // 랭킹이 있는 게임 (서버 함수 arcade_rank_list · arcade_rank_delete · arcade_rank_clear)
 const RANK_GAMES = [
