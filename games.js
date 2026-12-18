@@ -29,7 +29,7 @@ window.CATS = [
 window.GAMES = [
   {
     id: "toast", title: "토스트집", cat: "act",
-    url: "https://ssh9873210-commits.github.io/minigame/toast-shop/",
+    url: "https://ssh9873210-commits.github.io/minigame/toast-shop/?v=2",
     date: "2026-12-17", tags: ["요리", "시간 관리", "랭킹"], image: "thumbs/toast.jpg",
     desc: "주문표를 보고 빵과 재료를 차곡차곡 쌓아 토스트를 완성해요. 식빵·달걀·베이컨은 철판에 구워야 해요. 5분 동안 매출을 올려 랭킹 1위에 도전해요!"
   },
