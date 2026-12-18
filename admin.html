@@ -102,6 +102,15 @@ a{color:var(--sky)}
     </section>
 
     <section class="box">
+      <h2>게임 랭킹 초기화</h2>
+      <p>새 반에서 시작하거나 장난 닉네임이 올라왔을 때, 그 게임의 랭킹을 모두 지워요. 되돌릴 수 없어요.</p>
+      <div class="row">
+        <button class="btn warn" id="clearToast" type="button">토스트집 랭킹 지우기</button>
+      </div>
+      <div class="msg" id="rankMsg" role="status"></div>
+    </section>
+
+    <section class="box">
       <h2>관리자 비밀번호 바꾸기</h2>
       <p>이 관리 화면에 들어올 때 쓰는 비밀번호예요. 4글자 이상으로 정하세요.</p>
       <div class="row">
@@ -177,6 +186,14 @@ $("kick").addEventListener("click", async e => {
   const b = e.currentTarget; b.disabled = true;
   try { await call({ p_kick: true }); say($("pwMsg"), "들어와 있던 학생들이 10초 안에 비밀번호 화면으로 돌아가요", true); }
   catch(err){ say($("pwMsg"), errText(err), false); }
+  b.disabled = false;
+});
+
+$("clearToast").addEventListener("click", async e => {
+  if(!confirm("토스트집 랭킹을 모두 지울까요? 되돌릴 수 없어요.")) return;
+  const b = e.currentTarget; b.disabled = true;
+  try { const n = await window.arcadeRpc("toast_admin_clear", { p_admin: admin }); say($("rankMsg"), `토스트집 랭킹 ${n}개를 지웠어요`, true); }
+  catch(err){ say($("rankMsg"), errText(err), false); }
   b.disabled = false;
 });
 

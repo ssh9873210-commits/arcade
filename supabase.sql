@@ -81,3 +81,7 @@ grant execute on function public.arcade_state() to anon, authenticated;
 grant execute on function public.arcade_enter(text) to anon, authenticated;
 grant execute on function public.arcade_admin_get(text) to anon, authenticated;
 grant execute on function public.arcade_admin_set(text, text, text[], text, boolean) to anon, authenticated;
+
+-- ── 토스트집 랭킹 (toast_ranking · toast_submit · toast_top · toast_admin_clear)
+-- 전체 SQL은 minigame 저장소 toast-shop/supabase/ranking.sql 에 있어요.
+-- toast_admin_clear(p_admin)는 위 arcade_settings의 관리자 비밀번호로 확인해요.
