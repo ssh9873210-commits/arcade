@@ -85,3 +85,4 @@ grant execute on function public.arcade_admin_set(text, text, text[], text, bool
 -- ── 토스트집 랭킹 (toast_ranking · toast_submit · toast_top · toast_admin_clear)
 -- 전체 SQL은 minigame 저장소 toast-shop/supabase/ranking.sql 에 있어요.
 -- toast_admin_clear(p_admin)는 위 arcade_settings의 관리자 비밀번호로 확인해요.
+-- toast_admin_delete(p_admin, p_nickname): 토스트집 랭킹에서 닉네임 하나만 지워요 (관리자 비밀번호 확인)
