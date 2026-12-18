@@ -31,6 +31,10 @@ input:focus{outline:none;border-color:var(--sky)}
 .msg{min-height:1.6em;margin-top:8px;font-weight:700;font-size:15px}
 .msg.ok{color:var(--lime)}.msg.err{color:var(--coral)}
 .now{font:400 40px/1.2 "Black Han Sans",sans-serif;letter-spacing:.08em;color:var(--lime)}
+.rtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rtabs button{font:inherit;font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer}
+.rtabs button[aria-selected="true"]{background:var(--lime);color:#12161f;border-color:var(--lime)}
+.rcount{align-self:center;color:var(--mute);font-size:14px}
 .rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto}
 .rk li{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 14px}
 .rk .n{width:26px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -110,13 +114,15 @@ a{color:var(--sky)}
     </section>
 
     <section class="box">
-      <h2>🍞 토스트집 랭킹 관리</h2>
+      <h2>🏆 게임 랭킹 관리</h2>
       <p>장난 닉네임이나 잘못 올라간 기록은 줄마다 '삭제'로 지워요. 새 반에서 시작할 때는 '전체 지우기'를 눌러요. 지운 기록은 되돌릴 수 없어요.</p>
+      <div class="rtabs" id="rankTabs" role="tablist"></div>
       <div class="row" style="margin-bottom:12px">
-        <button class="btn ghost" id="loadToast" type="button">↻ 새로고침</button>
-        <button class="btn warn" id="clearToast" type="button">전체 지우기</button>
+        <button class="btn ghost" id="loadRank" type="button">↻ 새로고침</button>
+        <button class="btn warn" id="clearRank" type="button">전체 지우기</button>
+        <span class="rcount" id="rankCount"></span>
       </div>
-      <ol class="rk" id="toastList"></ol>
+      <ol class="rk" id="rankList"></ol>
       <div class="msg" id="rankMsg" role="status"></div>
     </section>
 
@@ -170,7 +176,7 @@ async function login(pwd, quiet){
   try {
     state = await window.arcadeRpc("arcade_admin_get", { p_admin: pwd });
     admin = pwd; ss.set("arcade-admin", pwd);
-    $("loginBox").hidden = true; $("panel").hidden = false; render(); loadToast();
+    $("loginBox").hidden = true; $("panel").hidden = false; render(); loadRank();
   } catch(e) {
     ss.del("arcade-admin");
     if(!quiet) say($("loginMsg"), errText(e), false);
@@ -199,30 +205,51 @@ $("kick").addEventListener("click", async e => {
   b.disabled = false;
 });
 
-async function loadToast(){
-  const ol = $("toastList");
-  try {
-    const rows = await window.arcadeRpc("toast_top", { p_limit: 100 });
-    ol.innerHTML = rows.length ? rows.map((r, i) => `<li><span class="n">${i + 1}</span><span class="who">${esc(r.nickname)}</span><span class="pts">${Number(r.score).toLocaleString()}점</span><button class="del" type="button" data-nick="${esc(r.nickname)}">삭제</button></li>`).join("")
-      : `<li class="empty">아직 기록이 없어요</li>`;
-  } catch(err){ ol.innerHTML = `<li class="empty">랭킹을 불러오지 못했어요</li>`; }
+// 랭킹이 있는 게임 (서버 함수 arcade_rank_list · arcade_rank_delete · arcade_rank_clear)
+const RANK_GAMES = [
+  { id: "toast",   title: "토스트집" },
+  { id: "breaker", title: "코스믹 브레이커" },
+  { id: "blukus",  title: "블록 퍼즐" },
+].map(r => Object.assign(r, { title: (GAMES.find(g => g.id === r.id) || r).title }));
+let rankGame = RANK_GAMES[0].id;
+const rankTitle = () => RANK_GAMES.find(r => r.id === rankGame).title;
+function drawTabs(){
+  $("rankTabs").innerHTML = RANK_GAMES.map(r => `<button type="button" role="tab" data-g="${r.id}" aria-selected="${r.id === rankGame}">${esc(r.title)}</button>`).join("");
+  $("clearRank").textContent = `${rankTitle()} 전체 지우기`;
 }
-$("loadToast").addEventListener("click", () => { loadToast(); say($("rankMsg"), "", true); });
-$("toastList").addEventListener("click", async e => {
+async function loadRank(){
+  const ol = $("rankList"), g = rankGame;
+  ol.innerHTML = `<li class="empty">불러오는 중…</li>`; $("rankCount").textContent = "";
+  try {
+    const rows = await window.arcadeRpc("arcade_rank_list", { p_admin: admin, p_game: g, p_limit: 500 });
+    if(g !== rankGame) return;
+    $("rankCount").textContent = rows.length ? `${rows.length}명` : "";
+    ol.innerHTML = rows.length ? rows.map((r, i) => `<li><span class="n">${i + 1}</span><span class="who">${esc(r.nickname)}</span><span class="pts">${Number(r.score).toLocaleString()}점</span><button class="del" type="button" data-key="${esc(r.key)}" data-nick="${esc(r.nickname)}">삭제</button></li>`).join("")
+      : `<li class="empty">아직 기록이 없어요</li>`;
+  } catch(err){ if(g === rankGame) ol.innerHTML = `<li class="empty">${esc(errText(err))}</li>`; }
+}
+$("rankTabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-g]"); if(!b || b.dataset.g === rankGame) return;
+  rankGame = b.dataset.g; drawTabs(); say($("rankMsg"), "", true); loadRank();
+});
+$("loadRank").addEventListener("click", () => { say($("rankMsg"), "", true); loadRank(); });
+$("rankList").addEventListener("click", async e => {
   const b = e.target.closest(".del"); if(!b) return;
   const nick = b.dataset.nick;
-  if(!confirm(`'${nick}'의 토스트집 기록을 지울까요?`)) return;
+  if(!confirm(`${rankTitle()}에서 '${nick}' 기록을 지울까요?`)) return;
   b.disabled = true;
-  try { await window.arcadeRpc("toast_admin_delete", { p_admin: admin, p_nickname: nick }); say($("rankMsg"), `'${nick}' 기록을 지웠어요`, true); loadToast(); }
+  try { await window.arcadeRpc("arcade_rank_delete", { p_admin: admin, p_game: rankGame, p_key: b.dataset.key }); say($("rankMsg"), `${rankTitle()}: '${nick}' 기록을 지웠어요`, true); loadRank(); }
   catch(err){ say($("rankMsg"), errText(err), false); b.disabled = false; }
 });
-$("clearToast").addEventListener("click", async e => {
-  if(!confirm("토스트집 랭킹을 모두 지울까요? 되돌릴 수 없어요.")) return;
+$("clearRank").addEventListener("click", async e => {
+  const t = rankTitle();
+  if(!confirm(`${t} 랭킹을 모두 지울까요? 되돌릴 수 없어요.`)) return;
   const b = e.currentTarget; b.disabled = true;
-  try { const n = await window.arcadeRpc("toast_admin_clear", { p_admin: admin }); say($("rankMsg"), `토스트집 랭킹 ${n}개를 모두 지웠어요`, true); loadToast(); }
+  try { const n = await window.arcadeRpc("arcade_rank_clear", { p_admin: admin, p_game: rankGame }); say($("rankMsg"), `${t} 랭킹 ${n}개를 모두 지웠어요`, true); loadRank(); }
   catch(err){ say($("rankMsg"), errText(err), false); }
   b.disabled = false;
 });
+drawTabs();
 
 async function setHidden(list, note){
   try { await call({ p_hidden: list }); say($("gameMsg"), note, true); }
